@@ -163,8 +163,8 @@ public class Simul extends JPanel {
 
         MouseAdapter scrub = new MouseAdapter() {
             void moveCursor(MouseEvent e) {
-                if (!timer.isRunning() && e.getX() >= 950 && e.getX() < 1750) {
-                    cursortime = Math.min(simtime, (e.getX() - 950 + passedPix) / pixPerSec);
+                if (!timer.isRunning() && e.getX() / uiScale() >= 950 && e.getX() / uiScale() < 1750) {
+                    cursortime = Math.min(simtime, (e.getX() / uiScale() - 950 + passedPix) / pixPerSec);
                     repaint();
                 }
             }
@@ -303,6 +303,24 @@ public class Simul extends JPanel {
         }
     }
 
+    public double uiScale() {
+        return Math.min(getWidth() / 1800.0, getHeight() / 1000.0);
+    }
+
+    @Override
+    public void doLayout() {
+        double s = uiScale();
+        if (s <= 0) return;
+        for (Component c : getComponents()) {
+            JComponent jc = (JComponent) c;
+            if (jc.getClientProperty("baseBounds") == null) jc.putClientProperty("baseBounds", jc.getBounds());
+            Rectangle b = (Rectangle) jc.getClientProperty("baseBounds");
+            jc.setBounds((int) Math.round(b.x * s), (int) Math.round(b.y * s), (int) Math.round(b.width * s), (int) Math.round(b.height * s));
+            float size = (float) (12 * s);
+            if (jc.getFont() != null && jc.getFont().getSize2D() != size) jc.setFont(jc.getFont().deriveFont(size));
+        }
+    }
+
     public void arrow(Graphics2D g2, double xa, double ya, double xb, double yb, Color c) {
         int x1 = (int) (xa * scalar + 12), y1 = (int) (900 - ya * scalar - 12), x2 = (int) (xb * scalar + 12), y2 = (int) (900 - yb * scalar - 12);
         if (Math.hypot(x2 - x1, y2 - y1) < 3 || Math.hypot(x2 - x1, y2 - y1) > 800) return;
@@ -323,6 +341,7 @@ public class Simul extends JPanel {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.scale(uiScale(), uiScale());
 
         g2.setColor(Color.WHITE);
         g2.fillRect(0, 0, 1800, 1000);
@@ -526,12 +545,14 @@ public class Simul extends JPanel {
             g2.drawLine(cursorx, 50, cursorx, 930);
             g2.fillOval(cursorx - 6, 44, 12, 12);
         }
+        g2.scale(1 / uiScale(), 1 / uiScale());
     }
 
     public static void main(String[] args) {
         JFrame f = new JFrame("Physics Sim");
         f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        f.setSize(1800, 1000);
+        Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        f.setSize(Math.min(1800, screen.width), Math.min(1000, screen.height));
         f.add(new Simul());
         f.setLocationRelativeTo(null);
         f.setVisible(true);
