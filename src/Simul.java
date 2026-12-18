@@ -316,7 +316,41 @@ public class Simul extends JPanel {
             if (jc.getClientProperty("baseBounds") == null) jc.putClientProperty("baseBounds", jc.getBounds());
             Rectangle b = (Rectangle) jc.getClientProperty("baseBounds");
             jc.setBounds((int) Math.round(b.x * s), (int) Math.round(b.y * s), (int) Math.round(b.width * s), (int) Math.round(b.height * s));
+            if (jc instanceof AbstractButton ab) {
+                if (ab.getClientProperty("baseMargin") == null) ab.putClientProperty("baseMargin", ab.getMargin());
+                Insets bm = (Insets) ab.getClientProperty("baseMargin");
+                Insets m = new Insets((int) Math.round(bm.top * s), (int) Math.round(bm.left * s), (int) Math.round(bm.bottom * s), (int) Math.round(bm.right * s));
+                if (!m.equals(ab.getMargin())) ab.setMargin(m);
+                int gap = (int) Math.round(4 * s);
+                if (ab.getIconTextGap() != gap) ab.setIconTextGap(gap);
+            }
+            if (jc instanceof JCheckBox cb && cb.getClientProperty("scaledIcon") == null && UIManager.getIcon("CheckBox.icon") != null) {
+                Icon base = UIManager.getIcon("CheckBox.icon");
+                cb.putClientProperty("scaledIcon", true);
+                cb.setIcon(new Icon() {
+                    public void paintIcon(Component c, Graphics g, int x, int y) {
+                        Graphics2D gi = (Graphics2D) g.create();
+                        gi.translate(x, y);
+                        gi.scale(uiScale(), uiScale());
+                        base.paintIcon(c, gi, 0, 0);
+                        gi.dispose();
+                    }
+
+                    public int getIconWidth() {
+                        return (int) Math.round(base.getIconWidth() * uiScale());
+                    }
+
+                    public int getIconHeight() {
+                        return (int) Math.round(base.getIconHeight() * uiScale());
+                    }
+                });
+            }
             float size = (float) (12 * s);
+            String text = (jc instanceof AbstractButton ab) ? ab.getText() : (jc instanceof JTextField tf) ? tf.getText() : null;
+            if (text != null && jc.getFont() != null) {
+                int other = (jc instanceof AbstractButton) ? jc.getPreferredSize().width - jc.getFontMetrics(jc.getFont()).stringWidth(text) : jc.getInsets().left + jc.getInsets().right + 2;
+                while (size > 2 && other + jc.getFontMetrics(jc.getFont().deriveFont(size)).stringWidth(text) + 1 > jc.getWidth()) size -= 0.5f;
+            }
             if (jc.getFont() != null && jc.getFont().getSize2D() != size) jc.setFont(jc.getFont().deriveFont(size));
         }
     }
