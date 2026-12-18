@@ -129,8 +129,8 @@ public class Simul extends JPanel {
             obj.changeForce(0, -obj.m * 9.81);
             if (obj.getSpeed() > 0)
                 obj.changeForce(-obj.drag * obj.getSpeed() * obj.vx, -obj.drag * obj.getSpeed() * obj.vy);
-            therm += obj.drag * Math.pow(obj.getSpeed(), 3) * simdt;
             hist.add(new double[]{obj.vx, obj.vy, obj.getSpeed(), obj.fnetx / obj.m, obj.fnety / obj.m, obj.getAccel(), obj.getUG(), obj.getKE(), therm, obj.x, obj.y, simtime += simdt});
+            therm += obj.drag * Math.pow(obj.getSpeed(), 3) * simdt;
 
             int width = (int) Math.max(800, simtime * pixPerSec);
             passedPix = Math.max(0, width - 800);
