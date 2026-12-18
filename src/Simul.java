@@ -470,7 +470,7 @@ public class Simul extends JPanel {
             arrow(g2, showx, showy, showx + showax * obj.m * 0.4, showy + showay * obj.m * 0.4, f);
         }
 
-        g2.setClip(0, 0, 1800, 1800);
+        g2.setClip(0, 0, 1800, 1000);
 
         if (graph.equals("")) {
             g2.setFont(new Font("Monospaced", Font.BOLD, 40));
